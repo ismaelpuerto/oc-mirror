@@ -348,7 +348,7 @@ func (o LocalStorageCollector) prepareM2DCopyBatch(images []v2alpha1.RelatedImag
 		}
 		src = imgSpec.ReferenceWithTransport
 
-		pathComponents := preparePathComponents(imgSpec, img.Type, img.Name)
+		pathComponents := o.preparePathComponents(imgSpec, img.Type, img.Name)
 		tag := prepareTag(imgSpec, img.Type, releaseTag, img.Name)
 
 		dest = consts.DockerProtocol + strings.Join([]string{o.destinationRegistry(), pathComponents + ":" + tag}, "/")
@@ -371,7 +371,7 @@ func (o LocalStorageCollector) prepareD2MCopyBatch(images []v2alpha1.RelatedImag
 			return nil, err
 		}
 
-		pathComponents := preparePathComponents(imgSpec, img.Type, img.Name)
+		pathComponents := o.preparePathComponents(imgSpec, img.Type, img.Name)
 		tag := prepareTag(imgSpec, img.Type, releaseTag, img.Name)
 
 		src = consts.DockerProtocol + strings.Join([]string{o.LocalStorageFQDN, pathComponents + ":" + tag}, "/")
@@ -581,15 +581,23 @@ func (o LocalStorageCollector) handleGraphImage(ctx context.Context) (v2alpha1.C
 	}
 }
 
-func preparePathComponents(imgSpec image.ImageSpec, imgType v2alpha1.ImageType, imgName string) string {
+func (o LocalStorageCollector) preparePathComponents(imgSpec image.ImageSpec, imgType v2alpha1.ImageType, imgName string) string {
 	pathComponents := ""
 	switch {
 	case imgType == v2alpha1.TypeOCPRelease:
-		pathComponents = releaseImagePathComponents
+		if o.Config.Mirror.Platform.ReleasePath != "" {
+			pathComponents = o.Config.Mirror.Platform.ReleasePath + "/" + releaseImageDir
+		} else {
+			pathComponents = releaseImagePathComponents
+		}
 	case imgType == v2alpha1.TypeCincinnatiGraph:
 		pathComponents = imgSpec.PathComponent
 	case imgType == v2alpha1.TypeOCPReleaseContent && imgName != "":
-		pathComponents = releaseComponentPathComponents
+		if o.Config.Mirror.Platform.ReleasePath != "" {
+			pathComponents = o.Config.Mirror.Platform.ReleasePath + "/" + "release"
+		} else {
+			pathComponents = releaseComponentPathComponents
+		}
 	case imgSpec.IsImageByDigestOnly():
 		pathComponents = imgSpec.PathComponent
 	}
