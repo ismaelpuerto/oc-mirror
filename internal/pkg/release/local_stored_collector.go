@@ -194,7 +194,7 @@ func (o *LocalStorageCollector) ensureReleaseInOCIFormat(ctx context.Context, re
 		return nil
 	}
 	o.Log.Debug(collectorPrefix+"copying  release image %s ", release.Source)
-	if err := os.MkdirAll(dir, 0755); err != nil {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return fmt.Errorf("create oci dir: %w", err)
 	}
 
@@ -586,7 +586,7 @@ func (o LocalStorageCollector) preparePathComponents(imgSpec image.ImageSpec, im
 	switch {
 	case imgType == v2alpha1.TypeOCPRelease:
 		if o.Config.Mirror.Platform.ReleasePath != "" {
-			pathComponents = o.Config.Mirror.Platform.ReleasePath + "/" + releaseImageDir
+			pathComponents = o.Config.Mirror.Platform.ReleasePath
 		} else {
 			pathComponents = releaseImagePathComponents
 		}
@@ -594,7 +594,7 @@ func (o LocalStorageCollector) preparePathComponents(imgSpec image.ImageSpec, im
 		pathComponents = imgSpec.PathComponent
 	case imgType == v2alpha1.TypeOCPReleaseContent && imgName != "":
 		if o.Config.Mirror.Platform.ReleasePath != "" {
-			pathComponents = o.Config.Mirror.Platform.ReleasePath + "/" + "release"
+			pathComponents = o.Config.Mirror.Platform.ReleasePath
 		} else {
 			pathComponents = releaseComponentPathComponents
 		}
